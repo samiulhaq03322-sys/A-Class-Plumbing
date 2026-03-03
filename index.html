@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A-Class Plumbing | The Brand You Can Trust</title>
+    <!-- Bootstrap 5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary-blue: #0056b3;
+            --dark-grey: #343a40;
+            --accent-blue: #00a8ff;
+            --light-bg: #f8f9fa;
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--dark-grey);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Navbar Styling */
+        .navbar {
+            transition: var(--transition);
+            padding: 1rem 0;
+            background: white !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .navbar.scrolled {
+            padding: 0.5rem 0;
+        }
+        .nav-link {
+            font-weight: 600;
+            color: var(--dark-grey) !important;
+            margin: 0 10px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+        .nav-link:hover {
+            color: var(--primary-blue) !important;
+        }
+        .btn-call {
+            background-color: var(--primary-blue);
+            color: white !important;
+            border-radius: 50px;
+            padding: 8px 25px;
+            font-weight: bold;
+            transition: var(--transition);
+        }
+        .btn-call:hover {
+            background-color: var(--dark-grey);
+            transform: translateY(-2px);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeInUp 0.8s ease forwards; }
+
+        /* Hero Section */
+        .hero {
+            height: 90vh;
+             position: relative;
+              overflow: hidden;
+            align-items: center;
+            color: rgb(19, 18, 18);
+            text-align: center;
+        }
+        .hero h1 { font-size: 4rem; font-weight: 700; margin-bottom: 1rem; }
+        .hero p { font-size: 1.5rem; margin-bottom: 2rem; opacity: 0.9; }
+
+        /* Cards & Sections */
+        .section-padding { padding: 80px 0; }
+        .service-card {
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: var(--transition);
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            height: 100%;
+        }
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        .service-card .card-body { padding: 2rem; }
+        .icon-box {
+            width: 60px;
+            height: 60px;
+            background: var(--primary-blue);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Gallery */
+        .filter-btn {
+            border: 2px solid var(--primary-blue);
+            color: var(--primary-blue);
+            background: transparent;
+            padding: 8px 25px;
+            border-radius: 50px;
+            margin: 5px;
+            font-weight: 600;
+        }
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary-blue);
+            color: white;
+        }
+        .gallery-item {
+            cursor: pointer;
+            transition: var(--transition);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        .gallery-item:hover { transform: scale(1.03); }
+
+        /* Custom Lightbox */
+        #lightbox {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        #lightbox img { max-width: 90%; max-height: 80%; border-radius: 5px; }
+        .close-lightbox {
+            position: absolute;
+            top: 20px; right: 30px;
+            color: white; font-size: 40px; cursor: pointer;
+        }
+
+        /* Footer */
+        footer {
+            background: black;
+            color: white;
+            padding: 60px 0 20px;
+        }
+        .footer-link { color: #ffffff; text-decoration: none; transition: var(--transition); }
+        .footer-link:hover { color: rgb(81, 118, 221); padding-left: 5px; }
+
+        /* SPA Navigation logic */
+        .page-content { display: none; }
+        .page-content.active { display: block; }
+
+        /* Testimonials */
+        .testimonial-carousel {
+            background: var(--light-bg);
+            padding: 40px;
+            border-radius: 20px;
+        }
+
+        /* Map Placeholder */
+        .map-container {
+            height: 400px;
+            background: #eee;
+            width: 100%;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sticky Navbar -->
+    <nav class="navbar navbar-expand-lg sticky-top bg-white">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#" onclick="showPage('index')">
+                <i data-lucide="droplets" class="me-2 text-primary" style="width: 32px; height: 32px;"></i>
+                <span class="fw-bold fs-4">A-CLASS PLUMBING</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('index')">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('services')">Services</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('gallery')">Gallery</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="showPage('contact')">Contact</a></li>
+                    <li class="nav-item ms-lg-3"><a class="btn btn-call" href="tel:07773002020">CALL NOW</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HOME PAGE -->
+    <div id="index" class="page-content active">
+        <!-- Hero Section -->
+        <!-- <header class="hero">
+            <div class="container fade-in">
+                <h1 class="display-2">The Brand You Can Trust</h1>
+                <p>With Over 25 Years of Knowledge In The Industry</p>
+                <div class="mt-4">
+                    <a href="tel:07773002020" class="btn btn-primary btn-lg px-5 py-3 rounded-pill shadow me-3">
+                        <i data-lucide="phone-call" class="me-2 d-inline"></i> 0777 300 20 20
+                    </a>
+                    <button onclick="showPage('services')" class="btn btn-outline-light btn-lg px-5 py-3 rounded-pill">OUR SERVICES</button>
+                </div>
+            </div>
+        </header> -->
+
+        <header class="hero">
+    <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
+        
+        <div class="carousel-inner">
+
+            <!-- Slide 1 -->
+            <div class="carousel-item active">
+                <img src="images/slide1.jpg" class="d-block w-100" style="height:90vh; object-fit:cover;">
+                <div class="carousel-caption d-flex flex-column justify-content-center align-items-center h-100">
+                    <h1 class="display-2">The Brand You Can Trust</h1>
+                    <p>With Over 25 Years of Knowledge In The Industry</p>
+                    <div class="mt-4">
+                        <a href="tel:07773002020" class="btn btn-primary btn-lg px-5 py-3 rounded-pill shadow me-3">
+                            0777 300 20 20
+                        </a>
+                        <button onclick="showPage('services')" class="btn btn-outline-light btn-lg px-5 py-3 rounded-pill">
+                            OUR SERVICES
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 2 -->
+            <div class="carousel-item">
+                <img src="images/slide2.jpg" class="d-block w-100" style="height:90vh; object-fit:cover;">
+                <div class="carousel-caption d-flex flex-column justify-content-center align-items-center h-100">
+                    <h1>Emergency Plumbing 24/7</h1>
+                    <p>Fast Response Across Manchester</p>
+                </div>
+            </div>
+
+           
+
+        <!-- Controls -->
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+
+    </div>
+</header>
+
+        <!-- Features Bar -->
+        <section class="bg-primary text-white py-4">
+            <div class="container">
+                <div class="row text-center gy-4">
+                    <div class="col-md-3">
+                        <i data-lucide="clock" class="mb-2"></i>
+                        <h6>24/7 Emergency</h6>
+                    </div>
+                    <div class="col-md-3">
+                        <i data-lucide="user-check" class="mb-2"></i>
+                        <h6>Experienced Pros</h6>
+                    </div>
+                    <div class="col-md-3">
+                        <i data-lucide="shield-check" class="mb-2"></i>
+                        <h6>Reliable & Trustworthy</h6>
+                    </div>
+                    <div class="col-md-3">
+                        <i data-lucide="leaf" class="mb-2"></i>
+                        <h6>Sustainable</h6>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Preview -->
+        <section class="section-padding">
+            <div class="container text-center mb-5">
+                <h2 class="fw-bold">Our Services</h2>
+                <p class="text-muted">All Aspects Of Plumbing & Property Maintenance</p>
+            </div>
+            <div class="container">
+                <div class="row g-4">
+                    <!-- Service 1 -->
+                    <div class="col-lg-4 col-md-6">
+                        <div class="service-card card p-2">
+                            <div class="card-body">
+                                <div class="icon-box"><i data-lucide="building"></i></div>
+                                <h5 class="fw-bold">Landlord Maintenance</h5>
+                                <p class="text-muted">Full management services for property portfolios in Manchester.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Service 2 -->
+                    <div class="col-lg-4 col-md-6">
+                        <div class="service-card card p-2">
+                            <div class="card-body">
+                                <div class="icon-box"><i data-lucide="bath"></i></div>
+                                <h5 class="fw-bold">Bathroom Upgrades</h5>
+                                <p class="text-muted">Modernizing your sanctuary with high-end fixtures and finishes.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Service 3 -->
+                    <div class="col-lg-4 col-md-6">
+                        <div class="service-card card p-2">
+                            <div class="card-body">
+                                <div class="icon-box"><i data-lucide="flame"></i></div>
+                                <h5 class="fw-bold">Boiler Upgrades</h5>
+                                <p class="text-muted">Energy efficient heating solutions for modern homes.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-5">
+                    <button onclick="showPage('services')" class="btn btn-primary px-5 py-3 rounded-pill">VIEW ALL SERVICES</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section class="section-padding bg-light">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-lg-6 mb-4 mb-lg-0">
+                        <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&q=80&w=800" class="img-fluid rounded-4 shadow" alt="About Us">
+                    </div>
+                    <div class="col-lg-6 ps-lg-5">
+                        <h2 class="fw-bold mb-3">About Us</h2>
+                        <h5 class="text-primary mb-4">Your Home, Our Priority.</h5>
+                        <p class="lead text-muted">A-Class Plumbing and Property Maintenance Services is your trusted provider for all your home and property needs.</p>
+                        <p>Based in Manchester, we have a proven track record of providing high-quality, reliable services to residential and commercial clients. Our team of experienced plumbers and tradesmen are dedicated to delivering exceptional results, whether it's a simple repair or a complex renovation.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonials -->
+        <section class="section-padding">
+            <div class="container">
+                <div class="testimonial-carousel text-center">
+                    <h2 class="fw-bold mb-5">What Our Clients Say</h2>
+                    <div id="testimonialSlider" class="carousel slide" data-bs-ride="carousel">
+                        <div class="carousel-inner">
+                            <div class="carousel-item active">
+                                <p class="fs-5 italic">"I highly recommend A-Class Plumbing. Simon & Tony found the cause of leak and fixed it promptly. Professional and clean."</p>
+                                <h6 class="fw-bold mt-4">Darrian – West Avenue M40</h6>
+                            </div>
+                            <div class="carousel-item">
+                                <p class="fs-5 italic">"Excellent service. The technicians came out at very short notice on a Sunday. Highly skilled and very polite."</p>
+                                <h6 class="fw-bold mt-4">Leanne F. – Roman Road M35</h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Clients -->
+        <section class="section-padding bg-white">
+            <div class="container text-center">
+                <h2 class="fw-bold mb-5">Trusted By</h2>
+                <div class="row g-4 justify-content-center">
+                    <div class="col-md-3">
+                        <div class="p-4 border rounded shadow-sm">
+                            <h5 class="fw-bold">Citadel Healthcare</h5>
+                            <p class="small text-muted">Maintenance Cover</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-4 border rounded shadow-sm">
+                            <h5 class="fw-bold text-primary">United Utilities</h5>
+                            <p class="small text-muted">Primary Contractor</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-4 border rounded shadow-sm">
+                            <h5 class="fw-bold">Farmfoods</h5>
+                            <p class="small text-muted">Facility Services</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- SERVICES PAGE -->
+    <div id="services" class="page-content">
+        <section class="bg-dark text-white py-5 text-center">
+            <h1 class="display-4 fw-bold">Professional Services</h1>
+            <p>Quality Workmanship Guaranteed</p>
+        </section>
+
+        <section class="section-padding">
+            <div class="container">
+                <div class="row g-5">
+                    <div class="col-md-6">
+                        <div class="d-flex mb-4">
+                            <div class="icon-box me-4 flex-shrink-0"><i data-lucide="home"></i></div>
+                            <div>
+                                <h4 class="fw-bold">Property Maintenance</h4>
+                                <p>Comprehensive care for residential and commercial properties including roofing, joinery, and tiling.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex mb-4">
+                            <div class="icon-box me-4 flex-shrink-0"><i data-lucide="waves"></i></div>
+                            <div>
+                                <h4 class="fw-bold">Drainage & Jetting</h4>
+                                <p>High-pressure water jetting for blocked drains, gutters, and rainwater systems.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex mb-4">
+                            <div class="icon-box me-4 flex-shrink-0"><i data-lucide="wrench"></i></div>
+                            <div>
+                                <h4 class="fw-bold">Soil Pipe Repairs</h4>
+                                <p>Specialist installation and repair of internal and external soil pipe systems.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex mb-4">
+                            <div class="icon-box me-4 flex-shrink-0"><i data-lucide="thermometer"></i></div>
+                            <div>
+                                <h4 class="fw-bold">Heating Upgrades</h4>
+                                <p>Modern radiators, smart thermostats, and full central heating system flushes.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-primary text-white p-5 rounded-4 mt-5 text-center shadow">
+                    <h3 class="fw-bold">Need Emergency Plumbing?</h3>
+                    <p class="mb-4">Our team is available 24/7 for urgent leaks and repairs.</p>
+                    <a href="tel:07773002020" class="btn btn-light btn-lg px-5 py-3 rounded-pill fw-bold text-primary">CALL NOW: 0777 300 20 20</a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- GALLERY PAGE -->
+    <div id="gallery" class="page-content">
+        <section class="bg-dark text-white py-5 text-center">
+            <h1 class="display-4 fw-bold">Our Work Gallery</h1>
+            <p>Real projects for real customers</p>
+        </section>
+
+        <section class="section-padding">
+            <div class="container text-center mb-5">
+                <button class="filter-btn active" onclick="filterGallery('all')">All</button>
+                <button class="filter-btn" onclick="filterGallery('bathrooms')">Bathrooms</button>
+                <button class="filter-btn" onclick="filterGallery('boilers')">Boilers</button>
+                <button class="filter-btn" onclick="filterGallery('maintenance')">Maintenance</button>
+            </div>
+            <div class="container">
+                <div class="row g-4" id="galleryGrid">
+                    <!-- Gallery Items -->
+                    <div class="col-md-4 gallery-item bathrooms" onclick="openLightbox('https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&q=80&w=800')">
+                        <img src="https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&q=80&w=800" class="img-fluid rounded" alt="Bathroom">
+                    </div>
+                    <div class="col-md-4 gallery-item boilers" onclick="openLightbox('https://images.unsplash.com/photo-1585133000551-71fa3c67245d?auto=format&fit=crop&q=80&w=800')">
+                        <img src="https://images.unsplash.com/photo-1585133000551-71fa3c67245d?auto=format&fit=crop&q=80&w=800" class="img-fluid rounded" alt="Boiler">
+                    </div>
+                    <div class="col-md-4 gallery-item maintenance" onclick="openLightbox('https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&q=80&w=800')">
+                        <img src="https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&q=80&w=800" class="img-fluid rounded" alt="Maintenance">
+                    </div>
+                    <div class="col-md-4 gallery-item bathrooms" onclick="openLightbox('https://images.unsplash.com/photo-1620626011761-9963d7521476?auto=format&fit=crop&q=80&w=800')">
+                        <img src="https://images.unsplash.com/photo-1620626011761-9963d7521476?auto=format&fit=crop&q=80&w=800" class="img-fluid rounded" alt="Bathroom 2">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- CONTACT PAGE -->
+    <div id="contact" class="page-content">
+        <section class="bg-dark text-white py-5 text-center">
+            <h1 class="display-4 fw-bold">Contact Us</h1>
+            <p>We're here to help with any enquiry</p>
+        </section>
+
+        <section class="section-padding">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-5 mb-5 mb-lg-0">
+                        <h2 class="fw-bold mb-4">Get In Touch</h2>
+                        <div class="mb-4">
+                            <div class="d-flex mb-3">
+                                <i data-lucide="map-pin" class="text-primary me-3"></i>
+                                <p>A-Class Services, Lord Lane, Failsworth,<br>Manchester, M35 0QS</p>
+                            </div>
+                            <div class="d-flex mb-3">
+                                <i data-lucide="mail" class="text-primary me-3"></i>
+                                <p>simon.cooper@a-classservices.com</p>
+                            </div>
+                            <div class="d-flex mb-3">
+                                <i data-lucide="phone" class="text-primary me-3"></i>
+                                <p>0777 300 20 20</p>
+                            </div>
+                        </div>
+                        <div class="map-container shadow-sm border">
+                            <div class="text-center p-4">
+                                <i data-lucide="map" class="text-muted mb-3" style="width: 48px; height: 48px;"></i>
+                                <p class="text-muted">Google Maps View of M35 0QS</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-7 ps-lg-5">
+                        <div class="card border-0 shadow-lg p-4 p-md-5 rounded-4">
+                            <form id="contactForm" onsubmit="handleForm(event)">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Full Name</label>
+                                        <input type="text" id="nameInput" class="form-control p-3 bg-light border-0" placeholder="Your Name" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Email Address</label>
+                                        <input type="email" id="emailInput" class="form-control p-3 bg-light border-0" placeholder="Email" required>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Phone Number</label>
+                                        <input type="tel" id="phoneInput" class="form-control p-3 bg-light border-0" placeholder="Phone" required>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">How can we help?</label>
+                                        <textarea id="messageInput" class="form-control p-3 bg-light border-0" rows="5" placeholder="Your Message" required></textarea>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-primary btn-lg w-100 py-3 mt-3 rounded-pill fw-bold">SEND MESSAGE</button>
+                                    </div>
+                                </div>
+                            </form>
+                            <div id="formSuccess" class="alert alert-success mt-4 d-none">
+                                Thank you! Your message has been sent successfully. We will call you back shortly.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row gy-4 mb-5">
+                <div class="col-lg-4">
+                    <div class="d-flex align-items-center mb-4">
+                        <i data-lucide="droplets" class="me-2 text-primary"></i>
+                        <span class="fw-bold fs-4">A-CLASS</span>
+                    </div>
+                    <p class=" small">Providing professional plumbing and property maintenance across Manchester for over two decades.</p>
+                </div>
+                <div class="col-lg-4">
+                    <h5 class="fw-bold mb-4">Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="footer-link d-block mb-2" onclick="showPage('index')">Home</a></li>
+                        <li><a href="#" class="footer-link d-block mb-2" onclick="showPage('services')">Services</a></li>
+                        <li><a href="#" class="footer-link d-block mb-2" onclick="showPage('gallery')">Gallery</a></li>
+                        <li><a href="#" class="footer-link d-block mb-2" onclick="showPage('contact')">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4">
+                    <h5 class="fw-bold mb-4">Contact Info</h5>
+                    <p class=" small mb-2">Lord Lane, Failsworth, Manchester M35 0QS</p>
+                    <p class="small mb-2">Email: simon.cooper@a-classservices.com</p>
+                    <p class="fw-bold text-white fs-5 mt-3">0777 300 20 20</p>
+                </div>
+            </div>
+            <hr class="border-secondary">
+            <div class="text-center pt-3">
+                <p class=" small">&copy; 2025 A-Class Plumbing & Property Maintenance. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Custom Lightbox Element -->
+    <div id="lightbox">
+        <span class="close-lightbox" onclick="closeLightbox()">&times;</span>
+        <img id="lightboxImg" src="" alt="Zoomed View">
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // SPA Navigation Logic
+        function showPage(pageId) {
+            // Hide all pages
+            const pages = document.querySelectorAll('.page-content');
+            pages.forEach(p => p.classList.remove('active'));
+
+            // Show selected page
+            const target = document.getElementById(pageId);
+            if(target) {
+                target.classList.add('active');
+                window.scrollTo(0, 0);
+            }
+
+            // Close mobile menu if open
+            const navbarToggler = document.querySelector('.navbar-toggler');
+            const navbarCollapse = document.querySelector('.navbar-collapse');
+            if (navbarCollapse.classList.contains('show')) {
+                navbarToggler.click();
+            }
+
+            // Re-trigger fade-in animations
+            const elements = target.querySelectorAll('.fade-in');
+            elements.forEach(el => {
+                el.style.animation = 'none';
+                el.offsetHeight; /* trigger reflow */
+                el.style.animation = null;
+            });
+        }
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', function() {
+            const nav = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        // Gallery Filtering
+        function filterGallery(category) {
+            const items = document.querySelectorAll('.gallery-item');
+            const btns = document.querySelectorAll('.filter-btn');
+
+            // Toggle Button Class
+            btns.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.innerText.toLowerCase() === category) btn.classList.add('active');
+            });
+
+            // Filter logic
+            items.forEach(item => {
+                if (category === 'all' || item.classList.contains(category)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // Lightbox Functions
+        function openLightbox(src) {
+            const lb = document.getElementById('lightbox');
+            const img = document.getElementById('lightboxImg');
+            img.src = src;
+            lb.style.display = 'flex';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').style.display = 'none';
+        }
+
+        // Contact Form Handling
+        function handleForm(e) {
+            e.preventDefault();
+            const form = document.getElementById('contactForm');
+            const success = document.getElementById('formSuccess');
+
+            // Basic Validation Check (HTML5 handles most)
+            const name = document.getElementById('nameInput').value;
+            
+            // Simulation of submission
+            form.style.opacity = '0.5';
+            form.style.pointerEvents = 'none';
+            
+            setTimeout(() => {
+                form.classList.add('d-none');
+                success.classList.remove('d-none');
+            }, 1000);
+        }
+
+        // Close lightbox on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeLightbox();
+        });
+    </script>
+</body>
+</html>
